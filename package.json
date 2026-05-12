@@ -1,0 +1,30 @@
+{
+  "name": "setu-whatsapp-bot",
+  "version": "1.0.0",
+  "description": "WhatsApp AI Auto-Reply Bot for Setu Team — powered by OpenAI + Supabase",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js",
+    "dev": "nodemon index.js"
+  },
+  "nodemonConfig": {
+    "ignore": [
+      "auth_info/**",
+      "*.log"
+    ]
+  },
+  "dependencies": {
+    "@hapi/boom": "^10.0.1",
+    "@supabase/supabase-js": "^2.39.0",
+    "@whiskeysockets/baileys": "^6.7.9",
+    "dotenv": "^16.4.1",
+    "openai": "^4.28.0",
+    "qrcode-terminal": "^0.12.0"
+  },
+  "devDependencies": {
+    "nodemon": "^3.0.3"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

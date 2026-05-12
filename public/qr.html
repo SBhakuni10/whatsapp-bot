@@ -1,0 +1,75 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Setu Bot QR Login</title>
+  <style>
+    :root { color-scheme: light; }
+    body { margin: 0; font-family: Segoe UI, sans-serif; background: #f5f7fb; color: #1d2530; }
+    .wrap { max-width: 520px; margin: 40px auto; background: #fff; border-radius: 14px; padding: 24px; box-shadow: 0 10px 25px rgba(0,0,0,.08); }
+    h1 { margin: 0 0 8px; font-size: 24px; }
+    p { margin: 0 0 16px; color: #4c5764; }
+    .meta { font-size: 14px; margin-bottom: 16px; }
+    .box { display: grid; place-items: center; min-height: 300px; border: 1px solid #e4e8ee; border-radius: 12px; background: #fff; }
+    #qrImg { width: 280px; height: 280px; image-rendering: pixelated; }
+    .ok { color: #1f7a1f; }
+    .warn { color: #9a5a00; }
+    .err { color: #9b1c1c; }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <h1>Setu WhatsApp Login</h1>
+    <p>Open WhatsApp on your phone and scan this QR from Linked Devices.</p>
+    <div id="meta" class="meta">Loading...</div>
+    <div class="box">
+      <img id="qrImg" alt="WhatsApp QR" style="display:none" />
+      <div id="msg">Waiting for QR...</div>
+    </div>
+  </main>
+
+  <script>
+    const metaEl = document.getElementById('meta');
+    const msgEl = document.getElementById('msg');
+    const qrImg = document.getElementById('qrImg');
+
+    async function refresh() {
+      try {
+        const res = await fetch('/status', { cache: 'no-store' });
+        const s = await res.json();
+
+        metaEl.textContent = 'Connection: ' + s.connection + ' | Updated: ' + new Date(s.updatedAt).toLocaleTimeString();
+
+        if (s.connection === 'open') {
+          msgEl.className = 'ok';
+          msgEl.textContent = 'Connected. QR is no longer needed.';
+          qrImg.style.display = 'none';
+          return;
+        }
+
+        if (s.qr) {
+          qrImg.src = '/qr-image?t=' + Date.now();
+          qrImg.style.display = 'block';
+          msgEl.className = 'warn';
+          msgEl.textContent = 'Scan this QR quickly before it refreshes.';
+        } else if (s.lastCode === 405) {
+          qrImg.style.display = 'none';
+          msgEl.className = 'err';
+          msgEl.textContent = 'Registration handshake failed (405). Bot will auto-retry and reset stale session.';
+        } else {
+          qrImg.style.display = 'none';
+          msgEl.className = 'err';
+          msgEl.textContent = 'Waiting for QR... if this persists, restart the bot.';
+        }
+      } catch (e) {
+        msgEl.className = 'err';
+        msgEl.textContent = 'Could not load status from bot server.';
+      }
+    }
+
+    refresh();
+    setInterval(refresh, 3000);
+  </script>
+</body>
+</html>
